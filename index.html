@@ -430,7 +430,7 @@
             </div>
 
             <!-- Planet Position Angle phi -->
-            <div class="slider-group">
+            <div class="slider-group" style="grid-column: span 2;">
               <div class="slider-label">
                 <span>행성 위치각 (\(\phi\))</span>
                 <div class="slider-input-wrap">
@@ -439,18 +439,6 @@
                 </div>
               </div>
               <input type="range" id="inputPlanetPhiMicro" min="0" max="360" step="1.0" value="45.0">
-            </div>
-
-            <!-- Einstein Crossing Time tE -->
-            <div class="slider-group">
-              <div class="slider-label">
-                <span>아인슈타인 교차 시간 (\(t_E\))</span>
-                <div class="slider-input-wrap">
-                  <input type="number" id="numCrossingTimeMicro" class="slider-num-input" min="15.0" max="50.0" step="1.0" value="30.0">
-                  <span class="unit-text">일</span>
-                </div>
-              </div>
-              <input type="range" id="inputCrossingTimeMicro" min="15.0" max="50.0" step="1.0" value="30.0">
             </div>
           </div>
         </div>

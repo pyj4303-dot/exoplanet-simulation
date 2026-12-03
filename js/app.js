@@ -112,21 +112,18 @@ document.addEventListener('DOMContentLoaded', () => {
   const inputImpactParamMicro = document.getElementById('inputImpactParamMicro');
   const inputPlanetSepMicro = document.getElementById('inputPlanetSepMicro');
   const inputPlanetPhiMicro = document.getElementById('inputPlanetPhiMicro');
-  const inputCrossingTimeMicro = document.getElementById('inputCrossingTimeMicro');
 
   const numPlanetMassMicro = document.getElementById('numPlanetMassMicro');
   const numLensStarMass = document.getElementById('numLensStarMass');
   const numImpactParamMicro = document.getElementById('numImpactParamMicro');
   const numPlanetSepMicro = document.getElementById('numPlanetSepMicro');
   const numPlanetPhiMicro = document.getElementById('numPlanetPhiMicro');
-  const numCrossingTimeMicro = document.getElementById('numCrossingTimeMicro');
 
   const valPlanetMassMicro = document.getElementById('valPlanetMassMicro');
   const valLensStarMass = document.getElementById('valLensStarMass');
   const valImpactParamMicro = document.getElementById('valImpactParamMicro');
   const valPlanetSepMicro = document.getElementById('valPlanetSepMicro');
   const valPlanetPhiMicro = document.getElementById('valPlanetPhiMicro');
-  const valCrossingTimeMicro = document.getElementById('valCrossingTimeMicro');
 
   const statMaxMagnification = document.getElementById('statMaxMagnification');
   const statPlanetDeltaA = document.getElementById('statPlanetDeltaA');
@@ -508,14 +505,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const u0 = parseFloat(inputImpactParamMicro ? inputImpactParamMicro.value : 0.20);
     const s = parseFloat(inputPlanetSepMicro ? inputPlanetSepMicro.value : 1.05);
     const phi = parseFloat(inputPlanetPhiMicro ? inputPlanetPhiMicro.value : 45.0);
-    const tE = parseFloat(inputCrossingTimeMicro ? inputCrossingTimeMicro.value : 30.0);
 
     if (valPlanetMassMicro) valPlanetMassMicro.textContent = `${mP.toFixed(2)} M_Jup`;
     if (valLensStarMass) valLensStarMass.textContent = `${mL.toFixed(2)} M_Sun`;
     if (valImpactParamMicro) valImpactParamMicro.textContent = `${u0.toFixed(2)} θ_E`;
     if (valPlanetSepMicro) valPlanetSepMicro.textContent = `${s.toFixed(2)} θ_E`;
     if (valPlanetPhiMicro) valPlanetPhiMicro.textContent = `${phi.toFixed(1)}°`;
-    if (valCrossingTimeMicro) valCrossingTimeMicro.textContent = `${tE.toFixed(1)} 일`;
 
     // Two-way synchronization with Microlensing number inputs
     if (numPlanetMassMicro && document.activeElement !== numPlanetMassMicro) {
@@ -533,9 +528,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (numPlanetPhiMicro && document.activeElement !== numPlanetPhiMicro) {
       numPlanetPhiMicro.value = phi.toFixed(1);
     }
-    if (numCrossingTimeMicro && document.activeElement !== numCrossingTimeMicro) {
-      numCrossingTimeMicro.value = tE.toFixed(1);
-    }
 
     microPhysics.updateParams({
       mLensSun: mL,
@@ -543,13 +535,13 @@ document.addEventListener('DOMContentLoaded', () => {
       u0: u0,
       s: s,
       phiDeg: phi,
-      tE_days: tE
+      tE_days: 30.0
     });
   }
 
   const microSliders = [
     inputPlanetMassMicro, inputLensStarMass, inputImpactParamMicro,
-    inputPlanetSepMicro, inputPlanetPhiMicro, inputCrossingTimeMicro
+    inputPlanetSepMicro, inputPlanetPhiMicro
   ];
   microSliders.forEach(slider => {
     if (slider) {
@@ -565,7 +557,6 @@ document.addEventListener('DOMContentLoaded', () => {
   bindNumberInput(numImpactParamMicro, inputImpactParamMicro, () => updateMicrolensingFromInputs(), 2);
   bindNumberInput(numPlanetSepMicro, inputPlanetSepMicro, () => updateMicrolensingFromInputs(), 2);
   bindNumberInput(numPlanetPhiMicro, inputPlanetPhiMicro, () => updateMicrolensingFromInputs(), 1);
-  bindNumberInput(numCrossingTimeMicro, inputCrossingTimeMicro, () => updateMicrolensingFromInputs(), 1);
 
   updateMicrolensingFromInputs();
 
