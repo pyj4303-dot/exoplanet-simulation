@@ -3,10 +3,13 @@
  */
 
 document.addEventListener('DOMContentLoaded', () => {
+  // Unit conversion helper: 1 M_Jup in Earth masses (~317.82 M_Earth)
+  const EARTH_MASSES_PER_JUP = CONSTANTS.M_JUP / CONSTANTS.M_EARTH;
+
   // 1. Initialize Physics Engine
   const physics = new PhysicsEngine({
     mStarSun: 1.0,
-    mPlanetJup: 1.0,
+    mPlanetJup: 100.0 / EARTH_MASSES_PER_JUP,
     rStarSun: 1.0,
     rPlanetJup: 1.0,
     semiMajorAxisAU: 0.1,
@@ -175,10 +178,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!preset) return;
 
     const p = preset.params;
-    if (inputPlanetMass) inputPlanetMass.value = p.mPlanetJup;
+    const mPlanetEarth = p.mPlanetJup * EARTH_MASSES_PER_JUP;
+    if (inputPlanetMass) {
+      const minE = parseFloat(inputPlanetMass.min || 0.1);
+      const maxE = parseFloat(inputPlanetMass.max || 350.0);
+      inputPlanetMass.value = Math.max(minE, Math.min(maxE, mPlanetEarth));
+    }
     if (inputPlanetMassTransit) inputPlanetMassTransit.value = p.mPlanetJup;
-    if (inputStarMass) inputStarMass.value = p.mStarSun;
-    if (inputStarMassTransit) inputStarMassTransit.value = p.mStarSun;
+    if (inputStarMass) {
+      const minS = parseFloat(inputStarMass.min || 0.1);
+      const maxS = parseFloat(inputStarMass.max || 20.0);
+      inputStarMass.value = Math.max(minS, Math.min(maxS, p.mStarSun));
+    }
+    if (inputStarMassTransit) {
+      const minST = parseFloat(inputStarMassTransit.min || 0.1);
+      const maxST = parseFloat(inputStarMassTransit.max || 5.0);
+      inputStarMassTransit.value = Math.max(minST, Math.min(maxST, p.mStarSun));
+    }
     if (inputInclination) inputInclination.value = p.inclinationDeg;
     if (inputSemiMajor) inputSemiMajor.value = p.semiMajorAxisAU;
     if (inputEccentricity) inputEccentricity.value = p.eccentricity;
@@ -196,17 +212,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function updatePhysicsFromInputs(changedSlider) {
-    let mP = 1.0;
+    let mP_Jup = 100.0 / EARTH_MASSES_PER_JUP;
+    let mP_Earth = 100.0;
     let mS = 1.0;
 
     if (changedSlider === inputPlanetMassTransit && inputPlanetMassTransit) {
-      mP = parseFloat(inputPlanetMassTransit.value);
+      mP_Jup = parseFloat(inputPlanetMassTransit.value);
+      mP_Earth = mP_Jup * EARTH_MASSES_PER_JUP;
     } else if (changedSlider === inputPlanetMass && inputPlanetMass) {
-      mP = parseFloat(inputPlanetMass.value);
+      mP_Earth = parseFloat(inputPlanetMass.value);
+      mP_Jup = mP_Earth / EARTH_MASSES_PER_JUP;
     } else if (activeTab === 'transit' && inputPlanetMassTransit) {
-      mP = parseFloat(inputPlanetMassTransit.value);
+      mP_Jup = parseFloat(inputPlanetMassTransit.value);
+      mP_Earth = mP_Jup * EARTH_MASSES_PER_JUP;
     } else {
-      mP = parseFloat(inputPlanetMass ? inputPlanetMass.value : 1.0);
+      mP_Earth = parseFloat(inputPlanetMass ? inputPlanetMass.value : 100.0);
+      mP_Jup = mP_Earth / EARTH_MASSES_PER_JUP;
     }
 
     if (changedSlider === inputStarMassTransit && inputStarMassTransit) {
@@ -246,10 +267,51 @@ document.addEventListener('DOMContentLoaded', () => {
     const rP = parseFloat(inputPlanetRadius ? inputPlanetRadius.value : 1.0);
     const rS = parseFloat(inputStarRadius ? inputStarRadius.value : 1.0);
 
-    if (inputPlanetMass) inputPlanetMass.value = mP;
-    if (inputPlanetMassTransit) inputPlanetMassTransit.value = mP;
-    if (inputStarMass) inputStarMass.value = mS;
-    if (inputStarMassTransit) inputStarMassTransit.value = mS;
+    // Sync sliders within their respective valid ranges
+    if (changedSlider === inputPlanetMassTransit && inputPlanetMassTransit) {
+      inputPlanetMassTransit.value = mP_Jup;
+      if (inputPlanetMass) {
+        const minE = parseFloat(inputPlanetMass.min);
+        const maxE = parseFloat(inputPlanetMass.max);
+        if (mP_Earth >= minE && mP_Earth <= maxE) {
+          inputPlanetMass.value = mP_Earth;
+        }
+      }
+    } else if (changedSlider === inputPlanetMass && inputPlanetMass) {
+      inputPlanetMass.value = mP_Earth;
+      if (inputPlanetMassTransit) {
+        const minJ = parseFloat(inputPlanetMassTransit.min);
+        const maxJ = parseFloat(inputPlanetMassTransit.max);
+        if (mP_Jup >= minJ && mP_Jup <= maxJ) {
+          inputPlanetMassTransit.value = mP_Jup;
+        }
+      }
+    } else {
+      if (activeTab === 'transit' && inputPlanetMassTransit) {
+        inputPlanetMassTransit.value = mP_Jup;
+      } else if (activeTab === 'rv' && inputPlanetMass) {
+        inputPlanetMass.value = mP_Earth;
+      }
+    }
+
+    if (changedSlider === inputStarMassTransit && inputStarMassTransit) {
+      inputStarMassTransit.value = mS;
+      if (inputStarMass && mS >= parseFloat(inputStarMass.min) && mS <= parseFloat(inputStarMass.max)) {
+        inputStarMass.value = mS;
+      }
+    } else if (changedSlider === inputStarMass && inputStarMass) {
+      inputStarMass.value = mS;
+      if (inputStarMassTransit && mS >= parseFloat(inputStarMassTransit.min) && mS <= parseFloat(inputStarMassTransit.max)) {
+        inputStarMassTransit.value = mS;
+      }
+    } else {
+      if (activeTab === 'transit' && inputStarMassTransit) {
+        inputStarMassTransit.value = mS;
+      } else if (activeTab === 'rv' && inputStarMass) {
+        inputStarMass.value = mS;
+      }
+    }
+
     if (inputInclination) inputInclination.value = inc;
     if (inputInclinationTransit) inputInclinationTransit.value = inc;
 
@@ -281,10 +343,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return `${deg.toFixed(1)}°`;
     };
 
-    if (valPlanetMass) valPlanetMass.textContent = `${mP.toFixed(2)} M_Jup`;
-    if (valPlanetMassTransit) valPlanetMassTransit.textContent = `${mP.toFixed(2)} M_Jup`;
-    if (valStarMass) valStarMass.textContent = `${mS.toFixed(2)} M_Sun`;
-    if (valStarMassTransit) valStarMassTransit.textContent = `${mS.toFixed(2)} M_Sun`;
+    const rvMpEarth = inputPlanetMass ? parseFloat(inputPlanetMass.value) : mP_Earth;
+    const transitMpJup = inputPlanetMassTransit ? parseFloat(inputPlanetMassTransit.value) : mP_Jup;
+    const rvMs = inputStarMass ? parseFloat(inputStarMass.value) : mS;
+    const transitMs = inputStarMassTransit ? parseFloat(inputStarMassTransit.value) : mS;
+
+    if (valPlanetMass) valPlanetMass.textContent = `${rvMpEarth.toFixed(1)} M_Earth`;
+    if (valPlanetMassTransit) valPlanetMassTransit.textContent = `${transitMpJup.toFixed(2)} M_Jup`;
+    if (valStarMass) valStarMass.textContent = `${rvMs.toFixed(2)} M_Sun`;
+    if (valStarMassTransit) valStarMassTransit.textContent = `${transitMs.toFixed(2)} M_Sun`;
     if (valInclination) {
       valInclination.textContent = inc === 0 ? '(평행 - 최대 시선속도)' : (inc === 90 ? '(수직 - 시선속도 0)' : '');
     }
@@ -303,16 +370,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Two-way synchronization with number inputs (when not actively focused by user)
     if (numPlanetMass && document.activeElement !== numPlanetMass) {
-      numPlanetMass.value = mP.toFixed(2);
+      numPlanetMass.value = rvMpEarth.toFixed(1);
     }
     if (numPlanetMassTransit && document.activeElement !== numPlanetMassTransit) {
-      numPlanetMassTransit.value = mP.toFixed(2);
+      numPlanetMassTransit.value = transitMpJup.toFixed(2);
     }
     if (numStarMass && document.activeElement !== numStarMass) {
-      numStarMass.value = mS.toFixed(2);
+      numStarMass.value = rvMs.toFixed(2);
     }
     if (numStarMassTransit && document.activeElement !== numStarMassTransit) {
-      numStarMassTransit.value = mS.toFixed(2);
+      numStarMassTransit.value = transitMs.toFixed(2);
     }
     if (numInclination && document.activeElement !== numInclination) {
       numInclination.value = inc.toFixed(1);
@@ -338,7 +405,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     physics.updateParams({
       mStarSun: mS,
-      mPlanetJup: mP,
+      mPlanetJup: mP_Jup,
       rStarSun: rS,
       rPlanetJup: rP,
       semiMajorAxisAU: a,
@@ -398,7 +465,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // Bind direct number typing inputs for RV and Transit
-  bindNumberInput(numPlanetMass, inputPlanetMass, updatePhysicsFromInputs, 2);
+  bindNumberInput(numPlanetMass, inputPlanetMass, updatePhysicsFromInputs, 1);
   bindNumberInput(numStarMass, inputStarMass, updatePhysicsFromInputs, 2);
   bindNumberInput(numInclination, inputInclination, updatePhysicsFromInputs, 1);
   bindNumberInput(numSemiMajor, inputSemiMajor, updatePhysicsFromInputs, 2);

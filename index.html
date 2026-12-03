@@ -132,16 +132,16 @@
           </div>
 
           <div class="sliders-grid">
-            <!-- Planet Mass -->
+            <!-- Planet Mass (M_Earth for clear RV graph scaling) -->
             <div class="slider-group">
               <div class="slider-label">
                 <span>행성 질량 (\(m_p\))</span>
                 <div class="slider-input-wrap">
-                  <input type="number" id="numPlanetMass" class="slider-num-input" min="0.01" max="50.0" step="0.1" value="1.00">
-                  <span class="unit-text">M_Jup</span>
+                  <input type="number" id="numPlanetMass" class="slider-num-input" min="0.1" max="350.0" step="0.5" value="100.0">
+                  <span class="unit-text">M_Earth</span>
                 </div>
               </div>
-              <input type="range" id="inputPlanetMass" min="0.01" max="50.0" step="0.1" value="1.0">
+              <input type="range" id="inputPlanetMass" min="0.1" max="350.0" step="0.1" value="100.0">
             </div>
 
             <!-- Star Mass -->
@@ -149,11 +149,11 @@
               <div class="slider-label">
                 <span>항성 질량 (\(M_s\))</span>
                 <div class="slider-input-wrap">
-                  <input type="number" id="numStarMass" class="slider-num-input" min="0.1" max="5.0" step="0.05" value="1.00">
+                  <input type="number" id="numStarMass" class="slider-num-input" min="0.1" max="20.0" step="0.05" value="1.00">
                   <span class="unit-text">M_Sun</span>
                 </div>
               </div>
-              <input type="range" id="inputStarMass" min="0.1" max="5.0" step="0.05" value="1.0">
+              <input type="range" id="inputStarMass" min="0.1" max="20.0" step="0.05" value="1.0">
             </div>
 
             <!-- Inclination Angle -->
