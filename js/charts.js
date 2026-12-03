@@ -202,7 +202,7 @@ class ChartRenderer {
     const windowSpanDays = Math.max(0.001, end - start);
 
     const minFluxNeeded = lightCurveData.reduce((min, pt) => Math.min(min, pt.flux), 1.0);
-    const minFluxScale = Math.min(0.985, minFluxNeeded - 0.003);
+    const minFluxScale = Math.max(0.0, Math.min(0.985, minFluxNeeded - 0.003));
     const maxFluxScale = 1.0;
 
     const getFluxY = (flux) => {

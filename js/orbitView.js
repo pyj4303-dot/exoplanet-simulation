@@ -708,6 +708,9 @@ class OrbitViewRenderer {
    */
   renderTransitObserverView(ctx, x, y, width, height, engine, state) {
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(x, y, width, height);
+    ctx.clip();
 
     // Section Header
     ctx.fillStyle = '#ffd700';
@@ -832,7 +835,7 @@ class OrbitViewRenderer {
     const projDistPx = Math.sqrt(relX * relX + relY * relY);
 
     const isPlanetInFront = state.planetPos.z > state.starPos.z;
-    const planetRadiusPx = Math.max(3.5, Math.min(starRadiusPx * 0.5, engine.rPlanet * scale));
+    const planetRadiusPx = Math.max(3.5, Math.min(Math.min(width, height) * 0.45, engine.rPlanet * scale));
 
     const isOccultedBehindStarDisk = (!isPlanetInFront) && (projDistPx < starRadiusPx + planetRadiusPx);
 

@@ -144,7 +144,10 @@ class PhysicsEngine {
 
     if (d >= Rs + Rp) return 1.0;
 
-    if (d <= Rs - Rp) {
+    if (d <= Math.abs(Rs - Rp)) {
+      if (Rp >= Rs) {
+        return 0.0;
+      }
       const depth = (Rp * Rp) / (Rs * Rs);
       return 1.0 - depth;
     }
@@ -209,9 +212,11 @@ class PhysicsEngine {
       lightCurveData.push({ timeDays: tDays, phase, flux: state.relativeFlux });
     }
 
-    const maxDepth = (Math.pow(this.rPlanet / this.rStar, 2) * 100).toFixed(4);
-    const impactParameter = ((this.a / this.rStar) * this.cosIncFactor).toFixed(2);
-    const hasTransit = impactParameter < (1 + this.rPlanet / this.rStar);
+    const rawDepthPercent = Math.pow(this.rPlanet / this.rStar, 2) * 100;
+    const maxDepth = Math.min(100, rawDepthPercent).toFixed(4);
+    const impactParameterVal = (this.a / this.rStar) * this.cosIncFactor;
+    const impactParameter = impactParameterVal.toFixed(2);
+    const hasTransit = impactParameterVal < (1 + this.rPlanet / this.rStar);
 
     return {
       rvData,
